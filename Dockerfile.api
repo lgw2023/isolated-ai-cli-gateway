@@ -1,0 +1,24 @@
+FROM codex-qa:minimal
+
+USER root
+
+COPY --chmod=0755 codex-openai-api.js /usr/local/lib/codex-qa/codex-openai-api.js
+COPY --chmod=0755 codex-api-entrypoint.sh /usr/local/bin/codex-api-entrypoint
+
+ENV CODEX_API_HOST=0.0.0.0 \
+    CODEX_API_PORT=8000 \
+    CODEX_API_DEFAULT_MODEL=gpt-5.6-sol \
+    CODEX_API_MAX_CONCURRENCY=2 \
+    CODEX_API_MAX_QUEUE=32 \
+    CODEX_API_REQUEST_TIMEOUT_MS=900000 \
+    CODEX_API_MAX_BODY_BYTES=1048576
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD node -e 'fetch("http://127.0.0.1:" + process.env.CODEX_API_PORT + "/healthz").then((response) => { if (!response.ok) process.exit(1); }).catch(() => process.exit(1))'
+
+ENTRYPOINT ["/usr/local/bin/codex-api-entrypoint"]
+
+LABEL org.opencontainers.image.title="Codex QA OpenAI-compatible API" \
+      org.opencontainers.image.description="Isolated Codex CLI gateway exposing OpenAI-compatible text and local-image Responses and Chat Completions endpoints"

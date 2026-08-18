@@ -1,0 +1,48 @@
+#!/bin/sh
+
+set -eu
+
+: "${OPENCODE_ACCOUNT_HOME:?}"
+: "${OPENCODE_ACCOUNT_CONFIG_HOME:?}"
+: "${OPENCODE_ACCOUNT_DATA_HOME:?}"
+: "${OPENCODE_ACCOUNT_CACHE_HOME:?}"
+: "${OPENCODE_ACCOUNT_STATE_HOME:?}"
+: "${OPENCODE_ACCOUNT_TMPDIR:?}"
+: "${OPENCODE_ACCOUNT_RUNTIME_DIR:?}"
+: "${OPENCODE_ACCOUNT_WORKDIR:?}"
+: "${OPENCODE_ACCOUNT_BIN:?}"
+: "${OPENCODE_ACCOUNT_PORT:?}"
+: "${OPENCODE_ACCOUNT_SAMPLER_CONFIG:?}"
+: "${OPENCODE_ACCOUNT_USER:?}"
+: "${OPENCODE_ACCOUNT_PATH:?}"
+: "${OPENCODE_ACCOUNT_LANG:?}"
+
+password_file="$OPENCODE_ACCOUNT_RUNTIME_DIR/server-password"
+[ -r "$password_file" ] || {
+  printf 'opencode-lane-host: server password is missing or unreadable\n' >&2
+  exit 1
+}
+server_password=$(sed -n '1p' "$password_file")
+[ -n "$server_password" ] || {
+  printf 'opencode-lane-host: server password is empty\n' >&2
+  exit 1
+}
+
+cd "$OPENCODE_ACCOUNT_WORKDIR"
+exec env -i \
+  HOME="$OPENCODE_ACCOUNT_HOME" \
+  USER="$OPENCODE_ACCOUNT_USER" \
+  LOGNAME="$OPENCODE_ACCOUNT_USER" \
+  PATH="$OPENCODE_ACCOUNT_PATH" \
+  LANG="$OPENCODE_ACCOUNT_LANG" \
+  TMPDIR="$OPENCODE_ACCOUNT_TMPDIR" \
+  XDG_CONFIG_HOME="$OPENCODE_ACCOUNT_CONFIG_HOME" \
+  XDG_DATA_HOME="$OPENCODE_ACCOUNT_DATA_HOME" \
+  XDG_CACHE_HOME="$OPENCODE_ACCOUNT_CACHE_HOME" \
+  XDG_STATE_HOME="$OPENCODE_ACCOUNT_STATE_HOME" \
+  OPENCODE_SERVER_USERNAME=opencode \
+  OPENCODE_SERVER_PASSWORD="$server_password" \
+  OPENCODE_CONFIG="$OPENCODE_ACCOUNT_SAMPLER_CONFIG" \
+  "$OPENCODE_ACCOUNT_BIN" serve \
+    --hostname 127.0.0.1 \
+    --port "$OPENCODE_ACCOUNT_PORT"

@@ -1,0 +1,24 @@
+.DS_Store
+.opencode-qa-runtime/
+.cursor-qa-runtime/
+
+# Local credentials and environment overrides
+.env
+.env.*
+!.env.example
+auth.json
+credentials
+credentials.*
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Generated state
+*.log
+*.pid
+*.db
+*.sqlite
+*.sqlite3
+coverage/
+node_modules/
